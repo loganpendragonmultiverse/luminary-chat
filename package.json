@@ -7,7 +7,7 @@
     "build:companion": "esbuild resources/companion/main.js --bundle --minify --outfile=public/companion/cottage-20261012/app.js"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.3.3",
+    "@tailwindcss/postcss": "^4.3.5",
     "autoprefixer": "^10.6.2",
     "axios": "^1.21.1",
     "concurrently": "^10.0.6",
