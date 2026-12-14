@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Character;
 use App\Models\Chat;
 use App\Models\MemoryEntry;
+use App\Services\ModelCatalogService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,7 +43,7 @@ class ChatTransferController extends Controller
                 'summary' => $chat->summary?->summary,
                 'manual_notes' => $chat->summary?->manual_notes,
             ],
-            'memory_entries' => $chat->memoryEntries->map(fn ($entry) => [
+            'memory_entries' => $chat->memoryEntries->where('status', '!=', 'deleted')->whereNull('superseded_by_id')->map(fn ($entry) => [
                 'title' => $entry->title,
                 'content' => $entry->content,
                 'category' => $entry->category,
@@ -63,6 +64,7 @@ class ChatTransferController extends Controller
 
         $memory = MemoryEntry::query()
             ->where('user_id', $user->id)
+            ->where('status', '!=', 'deleted')->whereNull('superseded_by_id')
             ->latest('updated_at')
             ->get();
 
@@ -79,8 +81,13 @@ class ChatTransferController extends Controller
                 'memory_auto_extract_enabled' => $user->memory_auto_extract_enabled,
                 'privacy_allow_diagnostics' => $user->privacy_allow_diagnostics,
             ],
+            'characters' => Character::where('user_id', $user->id)->get()->map(fn ($c) => ['id' => $c->id, 'data' => $c->snapshotPayload()])->values(),
             'chats' => $chats->map(fn (Chat $chat) => [
                 'id' => $chat->id,
+                'character_id' => $chat->character_id,
+                'is_archived' => $chat->is_archived,
+                'is_pinned' => $chat->is_pinned,
+                'pinned_memory' => $chat->pinned_memory,
                 'title' => $chat->title,
                 'model' => $chat->model,
                 'temperature' => $chat->temperature,
@@ -101,7 +108,7 @@ class ChatTransferController extends Controller
                     'summary' => $chat->summary?->summary,
                     'manual_notes' => $chat->summary?->manual_notes,
                 ],
-                'memory_entries' => $chat->memoryEntries->map(fn ($entry) => [
+                'memory_entries' => $chat->memoryEntries->where('status', '!=', 'deleted')->whereNull('superseded_by_id')->map(fn ($entry) => [
                     'title' => $entry->title,
                     'content' => $entry->content,
                     'category' => $entry->category,
@@ -117,6 +124,10 @@ class ChatTransferController extends Controller
                 'source' => $entry->source,
                 'is_pinned' => $entry->is_pinned,
                 'chat_id' => $entry->chat_id,
+                'character_id' => $entry->character_id,
+                'importance' => $entry->importance,
+                'confidence' => $entry->confidence,
+                'is_locked' => $entry->is_locked,
                 'created_at' => $entry->created_at?->toIso8601String(),
             ])->values(),
         ])->header('Content-Disposition', 'attachment; filename="luminary-account-export-'.$user->id.'.json"');
@@ -145,7 +156,7 @@ class ChatTransferController extends Controller
             'tone' => data_get($characterData, 'tone'),
             'tags' => data_get($characterData, 'tags'),
             'lore_notes' => data_get($characterData, 'lore_notes'),
-            'default_model' => data_get($characterData, 'default_model', \App\Services\ModelCatalogService::RECOMMENDED_MODEL),
+            'default_model' => data_get($characterData, 'default_model', ModelCatalogService::RECOMMENDED_MODEL),
             'temperature' => (float) data_get($characterData, 'temperature', 0.9),
             'max_tokens' => (int) data_get($characterData, 'max_tokens', 900),
             'top_p' => (float) data_get($characterData, 'top_p', 0.95),
@@ -163,7 +174,7 @@ class ChatTransferController extends Controller
             'user_id' => $request->user()->id,
             'character_id' => $character->id,
             'title' => data_get($chatData, 'title', $character->name.' Imported Session'),
-            'model' => data_get($chatData, 'model', app(\App\Services\ModelCatalogService::class)->resolveDefaultModel($request->user(), $character->default_model)),
+            'model' => data_get($chatData, 'model', app(ModelCatalogService::class)->resolveDefaultModel($request->user(), $character->default_model)),
             'temperature' => (float) data_get($chatData, 'temperature', $character->temperature),
             'max_tokens' => (int) data_get($chatData, 'max_tokens', $character->max_tokens),
             'top_p' => (float) data_get($chatData, 'top_p', $character->top_p),

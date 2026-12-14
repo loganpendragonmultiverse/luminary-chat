@@ -14,7 +14,7 @@
                 <p>Luminary at the core, with support for additional characters, conversation threads, editable memory, privacy controls, avatar settings, and a clean live product workflow.</p>
             </div>
 
-            <div class="button-row">
+            <a href="{{ url('/sample') }}">Try a free sample conversation</a><div class="button-row">
                 <a href="{{ route('chat.entry') }}" class="primary-button subtle-link">Start chat</a>
                 <a href="{{ route('register') }}" class="secondary-button subtle-link">Register</a>
                 <a href="{{ route('login') }}" class="ghost-button subtle-link">Log in</a>

@@ -98,6 +98,7 @@ Route::view('/faq', 'pages.faq')->name('faq');
 Route::redirect('/roadmap', '/change-log', 302);
 Route::redirect('/roadmap-beta', '/change-log', 302)->name('roadmap.beta');
 Route::view('/change-log', 'pages.roadmap')->name('change-log');
+Route::view('/sample','sample');
 Route::get('/contact', [ContactController::class, 'create'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
 
@@ -139,6 +140,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/chat-folders/bulk', [ChatFolderController::class, 'bulkUpdate'])->name('chat-folders.bulk');
     Route::post('/chat-folders/{chatFolder}/favorite', [ChatFolderController::class, 'favorite'])->name('chat-folders.favorite');
     Route::get('/chats/{chat}/export', [ChatTransferController::class, 'export'])->name('chats.export');
+    Route::post('/messages/{message}/branch', [\App\Http\Controllers\StudioController::class,'branch'])->name('studio.branch');
+    Route::match(['get','post'],'/chats/{chat}/recall', [\App\Http\Controllers\StudioController::class,'preview'])->name('studio.preview');
+    Route::post('/chats/{chat}/promote/{entry}', [\App\Http\Controllers\StudioController::class,'promote'])->name('studio.promote');
+    Route::get('/studio-tools', [\App\Http\Controllers\StudioController::class,'tools'])->name('studio.tools');
+    Route::post('/studio-tools', [\App\Http\Controllers\StudioController::class,'tools'])->name('studio.inspect');
     Route::get('/account/export', [ChatTransferController::class, 'exportAccount'])->name('account.export');
     Route::post('/chats/import', [ChatTransferController::class, 'import'])->name('chats.import');
 

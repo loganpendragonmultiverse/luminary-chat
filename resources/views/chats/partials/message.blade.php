@@ -13,7 +13,7 @@
                 @endif
             </p>
         </div>
-        <div class="message-actions">
+        <div class="message-actions"><form method="post" action="{{ route('studio.branch',$message) }}">@csrf<button class="chip-button" title="Copy the conversation through this message with a separate character and fresh memory">Branch here</button></form>
             <button type="button" class="chip-button" data-copy-message="{{ $message->id }}">Copy</button>
             <button type="button" class="chip-button" data-quote-message="{{ $message->id }}">Quote</button>
         </div>
