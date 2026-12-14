@@ -93,10 +93,11 @@
 
         <section class="original-chat-main" data-chat-workspace data-active-chat-id="{{ optional($activeChat)->id }}" data-active-character-name="{{ $activeCharacter->name }}" data-user-display-name="{{ $userDisplayName }}">
             <header class="original-chat-header">
-                <div class="original-chat-title">
+                <div class="original-chat-title"><a class="chip-button" href="{{ route('studio.tools') }}">Setup & recovery</a>
                     <button type="button" class="original-menu-button" aria-label="Toggle conversation list" data-sidebar-toggle>☰</button>
                     <span class="original-logo-mark filled" aria-hidden="true">{{ strtoupper(substr($activeCharacter->name, 0, 1)) }}</span>
                     <div><h1>{{ $activeCharacter->name }}</h1><p><span></span> Online</p></div>
+                    @if($activeChat)<a class="chip-button" href="{{ route('studio.preview',$activeChat) }}">Memory preview</a>@endif
                     <a href="{{ route('characters.index') }}" class="change-character-action" aria-label="Choose a different character">Change character</a>
                 </div>
             </header>

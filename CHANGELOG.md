@@ -1,10 +1,16 @@
 # Changelog
 
+## Unreleased · December 14, 2026
+
+- Add conversation branches, a provider-free sample, setup checks and memory preview.
+- Rank multilingual matches in bounded batches and support chat import preview and account content recovery.
+- Refresh PHP, Node and workflow dependencies.
+
 ## 2.1.3 - 2026-11-16
 
 - Update locked Laravel and Symfony dependencies to patched versions. Composer audit reports no advisories.
 
-## Unreleased
+
 
 ## 2.1.2 — 2026-10-27
 

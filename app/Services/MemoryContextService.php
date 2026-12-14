@@ -10,8 +10,8 @@ class MemoryContextService
 {
     public function forChat(Chat $chat, string $query = '', int $limit = 24): Collection
     {
-        $terms = collect(preg_split('/[^a-z0-9\']+/i', strtolower($query)) ?: [])
-            ->filter(fn ($term) => strlen($term) > 3)
+        $terms = collect(preg_split('/[^\\p{L}\\p{N}\\p{M}]+/u', mb_strtolower($query)) ?: [])
+            ->filter(fn ($term) => mb_strlen($term) >= 2)
             ->unique()
             ->take(10);
 
@@ -23,10 +23,11 @@ class MemoryContextService
             ->where(function ($builder) use ($chat) {
                 $builder->whereNull('chat_id')->orWhere('chat_id', $chat->id);
             })
-            ->get()
+            ->lazyById(200)
             ->map(function (MemoryEntry $memory) use ($terms, $chat) {
-                $haystack = strtolower($memory->title.' '.$memory->content.' '.$memory->category);
+                $haystack = mb_strtolower($memory->title.' '.$memory->content.' '.$memory->category);
                 $relevance = $terms->sum(fn ($term) => substr_count($haystack, $term));
+                $memory->matched_terms = $relevance;
                 $memory->context_score = ($memory->is_pinned ? 5 : 0)
                     + ($memory->chat_id === $chat->id ? 1.5 : 0)
                     + ($memory->importance * 2)
@@ -35,7 +36,10 @@ class MemoryContextService
 
                 return $memory;
             })
-            ->sortByDesc('context_score')
+            ->chunk(200)
+            ->reduce(function (Collection $best, $chunk) use ($limit) {
+                return $best->concat($chunk)->sortByDesc('context_score')->take(max(1, min($limit, 40)))->values();
+            }, collect())
             ->take(max(1, min($limit, 40)))
             ->values();
 
