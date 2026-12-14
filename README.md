@@ -1,6 +1,6 @@
 # Luminary Chat
 
-**Current release v2.1.3.** Forge assessed v2.1.2 for Gold. This maintenance release updates the dependency lock.
+**Current release v2.1.3.** The public Forge Gold assessment applies to v2.1.1. This maintenance release updates the dependency lock.
 
 Luminary Chat is a character chat app you can host yourself. It uses your own Venice or OpenRouter keys and includes separate characters, conversations, editable memory, rooms, import and export, and a 3D companion home.
 
@@ -37,3 +37,15 @@ npm run build
 
 See DEVELOPMENT.md, TESTING.md, PRIVACY.md, SECURITY.md, CHANGELOG.md and THIRD_PARTY_NOTICES.md.
 Application code is MIT; attributed assets retain their own licenses.
+
+## Conversation tools
+
+Try /sample without a key. It is an interactive, prewritten conversation. Open Setup & recovery in chat to check local requirements and preview an exported chat JSON before import. Provider readiness means a key is stored. No paid request is made by the checks.
+
+Branch here copies the text through the selected message into a separate character with fresh memory. Shared lore stays with the profile. Attachments, room state, summaries and later turns stay behind. Memory preview ranks saved entries for a draft, with character-wide promotion available for unlocked chat entries. Model context can additionally include room history, summaries and cross-mode context.
+
+## Restoring account content
+
+Back up the database, uploads and encryption key privately before upgrading. On the new installation, create a fresh account with the original email and no chats. Keep the export outside the public directory. Preview with php artisan luminary:restore /private/account.json user@example.org. Repeat with --apply to restore characters, conversations, text messages, summaries and active saved memories in a transaction. Only use your own trusted export. Set provider keys separately.
+
+This content transfer excludes login credentials, privileges, uploaded media, companion world state, revision histories, folders and room layouts. Use an instance backup for those. Older exports lack some character associations. Unlinked memories stay in the original file.
