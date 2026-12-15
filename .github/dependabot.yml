@@ -1,18 +1,102 @@
 version: 2
 updates:
-  - package-ecosystem: "github-actions"
-    groups:
-      codeql:
-        patterns:
-          - "github/codeql-action*"
-    directory: "/"
-    schedule:
-      interval: weekly
-  - package-ecosystem: "composer"
-    directory: "/"
-    schedule:
-      interval: weekly
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: weekly
+- package-ecosystem: github-actions
+  groups:
+    codeql:
+      patterns:
+      - github/codeql-action*
+      update-types:
+      - minor
+      - patch
+    actions:
+      patterns:
+      - actions/*
+      update-types:
+      - minor
+      - patch
+  directory: /
+  schedule:
+    interval: weekly
+    day: thursday
+    time: 06:00
+    timezone: Etc/UTC
+  open-pull-requests-limit: 5
+- package-ecosystem: composer
+  directory: /
+  schedule:
+    interval: weekly
+    day: monday
+    time: '14:00'
+    timezone: Etc/UTC
+  groups:
+    php-tests:
+      patterns:
+      - phpunit/*
+      - sebastian/*
+      - pestphp/*
+      update-types:
+      - minor
+      - patch
+    framework:
+      patterns:
+      - laravel/*
+      - illuminate/*
+      - symfony/*
+      update-types:
+      - minor
+      - patch
+    development:
+      dependency-type: development
+      update-types:
+      - minor
+      - patch
+  open-pull-requests-limit: 5
+- package-ecosystem: npm
+  directory: /
+  schedule:
+    interval: weekly
+    day: wednesday
+    time: 05:30
+    timezone: Etc/UTC
+  groups:
+    vitest:
+      patterns:
+      - vitest
+      - '@vitest/*'
+      update-types:
+      - minor
+      - patch
+    playwright:
+      patterns:
+      - playwright*
+      - '@playwright/*'
+      update-types:
+      - minor
+      - patch
+    lint:
+      patterns:
+      - eslint*
+      - '@eslint/*'
+      - '@typescript-eslint/*'
+      - typescript-eslint
+      - prettier
+      update-types:
+      - minor
+      - patch
+    build-tools:
+      patterns:
+      - vite
+      - '@vitejs/*'
+      - rollup
+      - esbuild
+      - postcss*
+      - tailwindcss*
+      update-types:
+      - minor
+      - patch
+    development:
+      dependency-type: development
+      update-types:
+      - minor
+      - patch
+  open-pull-requests-limit: 5
