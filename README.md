@@ -1,6 +1,8 @@
 # Luminary Chat
 
-**Current release v2.1.3.** The public Forge Gold assessment applies to v2.1.1. This maintenance release updates the dependency lock.
+**[★ Platinum Star Project](https://www.loganpendragonforge.com/open-source/?platinum=1)**
+
+Luminary Chat is in active development. The latest release is [v2.1.3](https://github.com/loganpendragonmultiverse/luminary-chat/releases/tag/v2.1.3). See the [changelog](CHANGELOG.md) for features available on the main branch. The earlier Gold assessment applies to v2.1.1.
 
 Luminary Chat is a character chat app you can host yourself. It uses your own Venice or OpenRouter keys and includes separate characters, conversations, editable memory, rooms, import and export, and a 3D companion home.
 
