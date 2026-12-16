@@ -22,6 +22,10 @@ updates:
     timezone: Etc/UTC
   open-pull-requests-limit: 5
 - package-ecosystem: composer
+  # PHPUnit 13 requires PHP 8.4. The supported PHP minimum is 8.3.
+  ignore:
+    - dependency-name: phpunit/phpunit
+      versions: ['>=13.0.0 <14.0.0']
   directory: /
   schedule:
     interval: weekly
