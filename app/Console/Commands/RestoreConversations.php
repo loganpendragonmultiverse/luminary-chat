@@ -84,7 +84,7 @@ class RestoreConversations extends Command
                     continue;
                 }
                 $character->memoryEntries()->create(['user_id' => $owner->id, 'chat_id' => $thread?->id] +
-                    array_intersect_key($m, array_flip(['title', 'content', 'category', 'is_pinned', 'is_locked', 'confidence', 'importance'])));
+                    array_intersect_key($m, array_flip(['title', 'content', 'category', 'is_pinned', 'is_locked', 'confidence', 'importance', 'expires_at', 'status'])));
             }
             if ($skipped) {
                 $this->warn($skipped.' unlinked legacy memories left in the original export.');

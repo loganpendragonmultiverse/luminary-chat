@@ -4,11 +4,13 @@
 <h1>Memory preview</h1>
 <p>See which saved entries rank highest for a draft. This preview stays on your server. Final context also depends on your memory settings and the model budget.</p>
 <form method="post" action="{{ route('studio.preview',$chat) }}">@csrf
-<label>Draft message<textarea name="draft" maxlength="12000">{{ $text }}</textarea></label><button>Preview recall</button></form>
+<label>Draft message<textarea name="draft" maxlength="12000">{{ $text }}</textarea></label><label>Optional input rate in USD per million tokens <input type="number" name="rate" value="{{ $rate }}" min="0" step="any"></label><button>Preview recall</button></form>
 @forelse($entries as $item)
 <article><small>{{ $item->chat_id ? 'Conversation' : 'Character' }} · {{ $item->is_pinned ? 'Pinned · ' : '' }}{{ $item->matched_terms }} keyword matches · importance {{ $item->importance }} · confidence {{ $item->confidence }}</small>
 <h2>{{ $item->title }}</h2><p>{{ $item->content }}</p>
 @if($item->chat_id && !$item->is_locked)
 <form method="post" action="{{ route('studio.promote',[$chat,$item]) }}">@csrf<button>Share across this character’s chats</button></form>
 @endif</article>
-@empty<p>No eligible memories yet.</p>@endforelse</html>
+@empty<p>No eligible memories yet.</p>@endforelse
+@include('recall-controls')
+</html>

@@ -17,7 +17,7 @@ class MemoryEntry extends Model
         'title',
         'content',
         'category',
-        'source',
+        'source', 'expires_at', 'source_message_id',
         'confidence',
         'importance',
         'status',
@@ -31,7 +31,7 @@ class MemoryEntry extends Model
         return [
             'is_pinned' => 'boolean',
             'is_locked' => 'boolean',
-            'confidence' => 'float',
+            'confidence' => 'float', 'expires_at'=>'datetime',
             'importance' => 'float',
         ];
     }

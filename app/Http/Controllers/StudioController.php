@@ -23,7 +23,7 @@ class StudioController extends Controller
             $person->forceFill(['slug' => 'branch-'.Str::uuid(), 'is_system' => false, 'is_default' => false,
                 'name' => Str::limit($person->name, 65, '').' · Branch'])->save();
             $copy = $chat->replicate(['creation_token', 'room_id', 'pinned_memory', 'archived_at']);
-            $copy->forceFill(['character_id' => $person->id, 'title' => Str::limit($chat->title, 100, '').' · Branch',
+            $copy->forceFill(['character_id' => $person->id, 'branch_parent_id' => $chat->id, 'title' => Str::limit($chat->title, 100, '').' · Branch',
                 'is_archived' => false, 'is_pinned' => false])->save();
             foreach ($chat->messages()->where('id', '<=', $message->id)->lazyById(200) as $source) {
                 $copy->messages()->create($source->only(['role', 'content', 'model', 'token_count', 'edited_at']));
@@ -41,7 +41,21 @@ class StudioController extends Controller
         $text = $request->validate(['draft' => 'nullable|string|max:12000'])['draft'] ?? '';
         $entries = $request->user()->memory_enabled ? $context->forChat($chat, $text) : collect();
 
-        return response()->view('recall', compact('chat', 'entries', 'text'))->header('Cache-Control', 'private, no-store');
+        $available = MemoryEntry::query()->where('user_id', $chat->user_id)
+            ->where('character_id', $chat->character_id)->whereNull('superseded_by_id')
+            ->where('status','!=','deleted')->where(fn($q) => $q->whereNull('chat_id')->orWhere('chat_id',$chat->id))
+            ->latest('id')->paginate(20);
+        $related = Chat::where('user_id', $chat->user_id)
+            ->where(fn($q) => $q->where('branch_parent_id',$chat->id)->orWhere('id',$chat->branch_parent_id))
+            ->with(['memoryEntries' => fn($q)=>$q->where('user_id',$chat->user_id)->where('status','active')
+                ->where('is_locked',false)->whereNull('superseded_by_id')
+                ->where(fn($q)=>$q->whereNull('expires_at')->orWhere('expires_at','>',now()))->limit(50)])
+            ->get();
+        $sources = $chat->messages()->reorder()->latest('id')->limit(60)->get();
+        $excerpts = $entries->mapWithKeys(fn($entry)=>[$entry->id=>'['.$entry->category.'] '.$entry->title.': '.$entry->content]);
+        $tokens = (int) ceil(mb_strlen($excerpts->implode("\n"))/4);
+        $rate = $request->validate(['rate'=>'nullable|numeric|min:0|max:1000000'])['rate'] ?? null;
+        return response()->view('recall', compact('chat','entries','text','available','related','excerpts','rate','tokens','sources'))->header('Cache-Control', 'private, no-store');
     }
 
     public function promote(Request $request, Chat $chat, MemoryEntry $entry)
