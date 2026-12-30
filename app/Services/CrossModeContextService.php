@@ -3,7 +3,7 @@ namespace App\Services;
 
 use App\Models\Chat;
 use App\Models\Message;
-use App\Models\MemoryEntry;
+
 
 class CrossModeContextService
 {
@@ -20,11 +20,8 @@ class CrossModeContextService
             $text = strtolower($other->title.' '.$other->pinned_memory.' '.$other->summary?->summary.' '.$other->summary?->manual_notes);
             return $terms->sum(fn ($term) => substr_count($text, $term));
         })->take(4);
-        $savedMemories = MemoryEntry::query()->where('user_id', $chat->user_id)->where('character_id', $chat->character_id)
-            ->where('status', '!=', 'deleted')->whereNull('superseded_by_id')->whereNotNull('chat_id')->where('chat_id', '!=', $chat->id)
-            ->latest('is_pinned')->latest('importance')->latest('updated_at')->limit(24)->get()
-            ->map(fn ($entry) => '['.$entry->category.'] '.$entry->title.': '.$entry->content)->implode("\n");
-        $parts = $savedMemories !== '' ? ['Saved memories from this character’s other conversations: '.mb_substr($savedMemories, 0, 2500)] : [];
+        // Chat-scoped facts belong exclusively to their source conversation.
+        $parts = [];
         foreach ($ranked as $other) {
             $history = Message::query()->where('chat_id', $other->id)->whereIn('role', ['user', 'assistant'])
                 ->latest('id')->limit(6)->get()->reverse()

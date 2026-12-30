@@ -251,6 +251,7 @@ class VeniceChatService
         $latestUserText = (string) optional($chat->messages()->where('role', 'user')->reorder()->latest('id')->first())->content;
         $memory = $chat->user?->memory_enabled
             ? app(MemoryContextService::class)->forChat($chat, $latestUserText)
+                ->filter(fn($entry)=>!request()->attributes->has('turn_recall_ids') || in_array($entry->id,request()->attributes->get('turn_recall_ids'),true))
                 ->map(fn ($entry) => '['.$entry->category.'] '.$entry->title.': '.$entry->content)
                 ->implode("\n")
             : '';

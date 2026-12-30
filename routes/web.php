@@ -140,6 +140,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/chat-folders/bulk', [ChatFolderController::class, 'bulkUpdate'])->name('chat-folders.bulk');
     Route::post('/chat-folders/{chatFolder}/favorite', [ChatFolderController::class, 'favorite'])->name('chat-folders.favorite');
     Route::get('/chats/{chat}/export', [ChatTransferController::class, 'export'])->name('chats.export');
+    Route::post('/chats/{chat}/recall/budget', [\App\Http\Controllers\RecallController::class, 'budget'])->name('recall.budget');
+    Route::post('/chats/{chat}/recall/entry/{entry}', [\App\Http\Controllers\RecallController::class, 'edit'])->name('recall.edit');
+    Route::post('/chats/{chat}/recall/branch/{other}/{entry}', [\App\Http\Controllers\RecallController::class, 'adopt'])->name('recall.adopt');
     Route::post('/messages/{message}/branch', [\App\Http\Controllers\StudioController::class,'branch'])->name('studio.branch');
     Route::match(['get','post'],'/chats/{chat}/recall', [\App\Http\Controllers\StudioController::class,'preview'])->name('studio.preview');
     Route::post('/chats/{chat}/promote/{entry}', [\App\Http\Controllers\StudioController::class,'promote'])->name('studio.promote');

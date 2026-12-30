@@ -51,3 +51,8 @@ Branch here copies the text through the selected message into a separate charact
 Back up the database, uploads and encryption key privately before upgrading. On the new installation, create a fresh account with the original email and no chats. Keep the export outside the public directory. Preview with php artisan luminary:restore /private/account.json user@example.org. Repeat with --apply to restore characters, conversations, text messages, summaries and active saved memories in a transaction. Only use your own trusted export. Set provider keys separately.
 
 This content transfer excludes login credentials, privileges, uploaded media, companion world state, revision histories, folders and room layouts. Use an instance backup for those. Older exports lack some character associations. Unlinked memories stay in the original file.
+
+
+## Memory controls
+
+Run php artisan migrate after upgrading. In Memory preview, set an entry budget, scope facts to this conversation or character, adjust expiry and source, and submit a reviewed draft with selected entries. Token costs use your input rate and an approximate four characters per token. Compare new branches and copy a fact without linking future edits.

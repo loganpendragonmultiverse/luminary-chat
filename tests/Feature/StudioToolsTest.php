@@ -55,4 +55,32 @@ class StudioToolsTest extends TestCase
         }
         Http::assertNothingSent();
     }
+    public function test_recall_controls_and_branch_transfer_are_scoped(): void
+    {
+        Http::preventStrayRequests();
+        $user = User::factory()->create(['memory_enabled' => true]);
+        $person = Character::create(['user_id' => $user->id, 'name' => 'Sky', 'slug' => 'sky', 'short_description' => 'A guide', 'personality' => 'Calm', 'scenario' => 'At night', 'first_message' => 'Hi', 'default_model' => 'test', 'temperature' => 0.9, 'max_tokens' => 900, 'top_p' => 0.95, 'is_active' => true]);
+        $chat = Chat::create(['user_id' => $user->id, 'character_id' => $person->id, 'title' => 'Sky', 'model' => 'test', 'temperature' => 0.9, 'max_tokens' => 900, 'top_p' => 0.95]);
+        $pivot = $chat->messages()->create(['role' => 'user', 'content' => 'First']);
+        $chat->messages()->create(['role' => 'assistant', 'content' => 'Later']);
+        $entry = $chat->memoryEntries()->create(['user_id' => $user->id, 'character_id' => $person->id, 'title' => '夜空', 'content' => '星空', 'category' => 'general', 'source' => 'manual']);
+
+        $this->actingAs(User::factory()->create())->post(route('recall.edit', [$chat,$entry]))->assertNotFound();
+        $this->actingAs($user)->post(route('recall.edit',[$chat,$entry]),[
+            'scope'=>'chat','source_message_id'=>$pivot->id,'expires_at'=>now()->subDay()->format('Y-m-d\TH:i'),'is_pinned'=>1
+        ])->assertRedirect();
+        $this->assertSame($pivot->id,$entry->fresh()->source_message_id);
+        $service=app(MemoryContextService::class);
+        $this->assertEmpty($service->forChat($chat));
+        $entry->update(['expires_at'=>null]);
+        $this->post(route('recall.budget',$chat),['memory_budget'=>0])->assertRedirect();
+        $this->assertEmpty($service->forChat($chat->fresh()));
+        $this->post(route('studio.branch',$pivot))->assertRedirect();
+        $branch=Chat::latest('id')->firstOrFail();
+        $this->get(route('studio.preview',$branch))->assertOk()->assertSee('Copy into this chat');
+        $this->post(route('recall.adopt',[$branch,$chat,$entry]))->assertRedirect();
+        $entry->update(['content'=>'Changed']);
+        $this->assertSame('星空',$branch->memoryEntries()->firstOrFail()->content);
+        $this->post(route('recall.adopt',[$chat,$chat,$entry]))->assertNotFound();
+    }
 }

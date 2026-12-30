@@ -22,7 +22,13 @@ class MessageController extends Controller
 
         $data = $request->validate([
             'content' => ['required', 'string'],
+            'review_recall'=>'sometimes|boolean',
+            'recall_ids'=>'sometimes|array|max:24',
+            'recall_ids.*'=>'integer',
         ]);
+        if ($request->boolean('review_recall')) {
+            $request->attributes->set('turn_recall_ids', array_map('intval',$data['recall_ids'] ?? []));
+        }
 
         if (! $venice->isModelAvailable($request->user(), $chat->model)) {
             return back()->withErrors([
@@ -285,7 +291,7 @@ class MessageController extends Controller
                     'title' => $entry['title'],
                     'content' => $entry['content'],
                     'category' => $entry['category'],
-                    'source' => 'auto_extract',
+                    'source' => 'auto_extract', 'source_message_id'=>$chat->messages()->where('role','user')->max('id'),
                     'is_pinned' => $entry['is_pinned'],
                     'confidence' => $entry['confidence'],
                     'importance' => $entry['importance'],

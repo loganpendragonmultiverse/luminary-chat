@@ -38,6 +38,7 @@ class MemoryExtractionService
         }
 
         $existingMemories = MemoryEntry::query()
+            ->where(fn($q)=>$q->whereNull('expires_at')->orWhere('expires_at','>',now()))
             ->where('user_id', $chat->user_id)
             ->where('character_id', $character->id)
             ->where('status', '!=', 'deleted')

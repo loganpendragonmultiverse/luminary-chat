@@ -27,3 +27,8 @@
 - Standalone open-source release with installation and deployment documentation.
 - No production accounts, content, credentials, analytics or Forge integrations in distribution.
 - Gold: released as-is; future maintenance and features are discretionary.
+
+
+## Memory controls
+
+Add expiring and scoped facts, source references, turn-level entry selection, cost estimates and independent branch adoption.

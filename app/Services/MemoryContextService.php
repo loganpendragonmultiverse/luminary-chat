@@ -16,6 +16,7 @@ class MemoryContextService
             ->take(10);
 
         $ranked = MemoryEntry::query()
+            ->where(fn($q)=>$q->whereNull('expires_at')->orWhere('expires_at','>',now()))
             ->where('user_id', $chat->user_id)
             ->where('character_id', $chat->character_id)
             ->where('status', '!=', 'deleted')
@@ -44,11 +45,11 @@ class MemoryContextService
             ->values();
 
         $selected = collect();
-        $characterBudget = 6000;
+        $characterBudget = $chat->memory_budget ?? 6000;
         $used = 0;
         foreach ($ranked as $memory) {
-            $size = mb_strlen($memory->title.' '.$memory->content.' '.$memory->category);
-            if (! $memory->is_pinned && $used + $size > $characterBudget) {
+            $size = mb_strlen('['.$memory->category.'] '.$memory->title.': '.$memory->content) + ($used > 0 ? 1 : 0);
+            if ($used + $size > $characterBudget) {
                 continue;
             }
             $selected->push($memory);

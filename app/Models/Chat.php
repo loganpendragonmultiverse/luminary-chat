@@ -23,7 +23,7 @@ class Chat extends Model
         'temperature',
         'max_tokens',
         'top_p',
-        'pinned_memory',
+        'pinned_memory','memory_budget','branch_parent_id',
         'is_pinned',
         'is_archived',
         'archived_at',
@@ -33,7 +33,7 @@ class Chat extends Model
     {
         return [
             'temperature' => 'float',
-            'top_p' => 'float',
+            'top_p' => 'float','memory_budget'=>'integer','branch_parent_id'=>'integer',
             'max_tokens' => 'integer',
             'is_pinned' => 'boolean',
             'is_archived' => 'boolean',

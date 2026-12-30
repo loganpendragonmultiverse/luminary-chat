@@ -5,3 +5,8 @@ Source authority: this repository. Serve public/ only. Use synthetic test data. 
 ## Conversation tools
 
 Branches use a distinct character identity so cross-mode recall cannot pull later turns from the original. Restore is additive to a fresh account and never updates identity or permissions.
+
+
+## Memory controls
+
+The per-turn allowlist filters the same ranked entry block used for preview. It never adds unauthorized entries. Automatic extraction links the most recent user turn as context, not an exact quote. Branch transfers are limited to directly related chats owned by the same user.
