@@ -2,11 +2,19 @@
 
 **[★ Platinum Star Project](https://www.loganpendragonforge.com/open-source/?platinum=1)**
 
-Luminary Chat is in active development. The latest release is [v2.1.3](https://github.com/loganpendragonmultiverse/luminary-chat/releases/tag/v2.1.3). See the [changelog](CHANGELOG.md) for features available on the main branch. The earlier Gold assessment applies to v2.1.1.
+Luminary Chat is in active development. The latest release is [v2.2.0](https://github.com/loganpendragonmultiverse/luminary-chat/releases/tag/v2.2.0). See the [changelog](CHANGELOG.md) for features available on the main branch. The earlier Gold assessment applies to v2.1.1.
 
 Luminary Chat is a character chat app you can host yourself. It uses your own Venice or OpenRouter keys and includes separate characters, conversations, editable memory, rooms, import and export, and a 3D companion home.
 
 Luminary Chat began as a Forge lab. I tried to market it, but it wasn't gaining traction. With so many character chat options already out there, I couldn't justify the time it would take to keep pushing it, so I decided to open-source it.
+
+## 2.2.0 · Memory controls and branch comparison
+
+Choose a source message, scope, pin and expiry for a saved fact. Limit ranked memory per chat and review entries, estimated tokens and optional cost before sending. Compare related branches and copy one eligible fact into a conversation without linking future edits.
+
+Back up the database, run php artisan migrate and open Memory preview from a chat. Existing branches without parent references stay separate.
+
+The entry preview excludes summaries and transcripts. Retiring or expiring a fact does not erase history. Token estimates depend on the selected model and the input rate you enter. Live provider billing was not tested.
 
 ## Install
 

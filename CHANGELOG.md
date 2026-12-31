@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased · December 14, 2026
+## 2.2.0 - 2026-12-30
 
+- Choose a source message, scope, pin and expiry for a saved fact. Limit ranked memory per chat and review entries, estimated tokens and optional cost before sending.
+- Compare related branches and copy one eligible fact into a conversation without linking future edits.
 - Add conversation branches, a provider-free sample, setup checks and memory preview.
 - Rank multilingual matches in bounded batches and support chat import preview and account content recovery.
 - Refresh PHP, Node and workflow dependencies.
@@ -27,8 +29,3 @@
 - Standalone open-source release with installation and deployment documentation.
 - No production accounts, content, credentials, analytics or Forge integrations in distribution.
 - Gold: released as-is; future maintenance and features are discretionary.
-
-
-## Memory controls
-
-Add expiring and scoped facts, source references, turn-level entry selection, cost estimates and independent branch adoption.
